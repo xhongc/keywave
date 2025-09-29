@@ -32,7 +32,7 @@
 
 1. **克隆项目**
    ```bash
-   git clone https://github.com/your-username/keywave.git
+   git clone https://github.com/xhongc/keywave.git
    cd keywave
    ```
 
@@ -58,7 +58,9 @@
    
    在移动设备的浏览器中访问：`http://your-computer-ip:8000`
 
+## 界面展示
 ## 使用方法
+![KeyWave](keywave.png)
 
 ### 基本操作
 
@@ -178,9 +180,9 @@ uv run mypy main.py
 
 如果您遇到问题或有建议，请：
 
-- 查看 [Issues](https://github.com/your-username/keywave/issues) 页面
+- 查看 [Issues](https://github.com/xhongc/keywave/issues) 页面
 - 创建新的 Issue 报告问题
-- 参与 [Discussions](https://github.com/your-username/keywave/discussions) 讨论
+- 参与 [Discussions](https://github.com/xhongc/keywave/discussions) 讨论
 
 ---
 

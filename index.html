@@ -212,23 +212,234 @@
         }
 
         /* 响应式设计 */
-        @media (max-width: 768px) {
-            .keyboard {
-                padding: 15px;
+        
+        /* 大平板设备 (768px - 1024px) */
+        @media (max-width: 1024px) {
+            .container {
+                max-width: 95%;
             }
             
             .key {
-                min-width: 28px;
-                height: 28px;
+                min-width: 32px;
+                height: 32px;
+                font-size: 11px;
+            }
+        }
+        
+        /* 平板设备 (480px - 768px) */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .keyboard {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+            
+            .key {
+                min-width: 30px;
+                height: 30px;
                 font-size: 10px;
+                gap: 3px;
+            }
+            
+            .keyboard-row {
+                gap: 3px;
+                margin-bottom: 6px;
             }
             
             .key.space {
-                min-width: 150px;
+                min-width: 160px;
+            }
+            
+            .key.tab, .key.caps, .key.shift, .key.ctrl, .key.alt, .key.cmd {
+                min-width: 45px;
+                font-size: 9px;
             }
             
             .trackpad-area {
-                height: 150px;
+                height: 180px;
+                font-size: 13px;
+            }
+            
+            .title {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+        }
+        
+        /* 手机设备 (320px - 480px) */
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            
+            .keyboard {
+                padding: 8px;
+                margin-bottom: 12px;
+            }
+            
+            .key {
+                min-width: 26px;
+                height: 26px;
+                font-size: 9px;
+                border-radius: 4px;
+            }
+            
+            .keyboard-row {
+                gap: 2px;
+                margin-bottom: 4px;
+            }
+            
+            .key.space {
+                min-width: 120px;
+            }
+            
+            .key.tab, .key.caps, .key.shift, .key.ctrl, .key.alt, .key.cmd {
+                min-width: 35px;
+                font-size: 8px;
+            }
+            
+            .key.backspace, .key.enter {
+                min-width: 45px;
+            }
+            
+            .key.shift-right {
+                min-width: 60px;
+            }
+            
+            .function-row .key {
+                min-width: 32px;
+                height: 24px;
+                font-size: 8px;
+            }
+            
+            .arrow-keys .key {
+                min-width: 26px;
+                height: 26px;
+                font-size: 12px;
+            }
+            
+            .trackpad {
+                padding: 12px;
+            }
+            
+            .trackpad-area {
+                height: 140px;
+                font-size: 12px;
+            }
+            
+            .trackpad-button {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+            
+            .title {
+                font-size: 18px;
+                margin-bottom: 12px;
+            }
+            
+            .status {
+                padding: 8px;
+                margin-bottom: 15px;
+                font-size: 14px;
+            }
+        }
+        
+        /* 小手机设备 (最大 375px) */
+        @media (max-width: 375px) {
+            .key {
+                min-width: 24px;
+                height: 24px;
+                font-size: 8px;
+            }
+            
+            .key.space {
+                min-width: 100px;
+            }
+            
+            .key.tab, .key.caps, .key.shift, .key.ctrl, .key.alt, .key.cmd {
+                min-width: 30px;
+                font-size: 7px;
+            }
+            
+            .key.backspace, .key.enter {
+                min-width: 40px;
+            }
+            
+            .key.shift-right {
+                min-width: 50px;
+            }
+            
+            .function-row .key {
+                min-width: 28px;
+                height: 22px;
+                font-size: 7px;
+            }
+            
+            .trackpad-area {
+                height: 120px;
+            }
+            
+            .trackpad-buttons {
+                gap: 8px;
+            }
+            
+            .trackpad-button {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+        }
+        
+        /* 横屏适配 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                padding: 5px;
+            }
+            
+            .title {
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+            
+            .status {
+                padding: 6px;
+                margin-bottom: 10px;
+                font-size: 12px;
+            }
+            
+            .keyboard {
+                padding: 6px;
+                margin-bottom: 8px;
+            }
+            
+            .key {
+                height: 22px;
+                font-size: 8px;
+            }
+            
+            .keyboard-row {
+                margin-bottom: 3px;
+            }
+            
+            .function-row .key {
+                height: 20px;
+                font-size: 7px;
+            }
+            
+            .trackpad {
+                padding: 8px;
+            }
+            
+            .trackpad-area {
+                height: 80px;
+                font-size: 11px;
+            }
+            
+            .trackpad-button {
+                padding: 5px 10px;
+                font-size: 10px;
             }
         }
 
@@ -388,14 +599,69 @@
                 this.lastX = null;
                 this.lastY = null;
                 this.pressedKeys = new Set();
+                this.touchStartTime = 0;
+                this.touchStartPos = { x: 0, y: 0 };
+                this.longPressTimer = null;
+                this.isLongPress = false;
+                this.isMobile = this.detectMobile();
                 
                 this.init();
+            }
+            
+            detectMobile() {
+                return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
             }
 
             init() {
                 this.connectWebSocket();
                 this.setupKeyboard();
                 this.setupTrackpad();
+                this.setupMobileOptimizations();
+            }
+            
+            setupMobileOptimizations() {
+                // 阻止默认的移动端行为
+                document.addEventListener('touchstart', (e) => {
+                    // 允许在输入框中滚动，其他地方阻止
+                    if (!e.target.matches('input, textarea')) {
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+                
+                document.addEventListener('touchmove', (e) => {
+                    // 阻止页面滚动，但允许在触摸板区域内的移动
+                    if (!e.target.closest('.trackpad-area')) {
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+                
+                // 阻止双击缩放
+                document.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                }, { passive: false });
+                
+                // 阻止长按菜单
+                document.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                });
+                
+                // 添加视觉反馈样式
+                if (this.isMobile) {
+                    document.body.classList.add('mobile-device');
+                }
+                
+                // 防止页面被放大缩小
+                document.addEventListener('gesturestart', (e) => {
+                    e.preventDefault();
+                });
+                
+                document.addEventListener('gesturechange', (e) => {
+                    e.preventDefault();
+                });
+                
+                document.addEventListener('gestureend', (e) => {
+                    e.preventDefault();
+                });
             }
 
             connectWebSocket() {
@@ -435,18 +701,47 @@
                 const keys = document.querySelectorAll('.key');
                 
                 keys.forEach(key => {
-                    // 触摸事件
+                    // 改进的触摸事件处理
                     key.addEventListener('touchstart', (e) => {
                         e.preventDefault();
+                        this.touchStartTime = Date.now();
+                        this.isLongPress = false;
+                        
+                        // 长按检测（仅对特定键启用）
+                        if (key.dataset.key === 'Backspace' || key.dataset.key === 'Delete') {
+                            this.longPressTimer = setTimeout(() => {
+                                this.isLongPress = true;
+                                this.startRepeatingKey(key);
+                            }, 500); // 500ms 后开始重复
+                        }
+                        
                         this.handleKeyPress(key);
                     });
                     
                     key.addEventListener('touchend', (e) => {
                         e.preventDefault();
+                        
+                        if (this.longPressTimer) {
+                            clearTimeout(this.longPressTimer);
+                            this.longPressTimer = null;
+                        }
+                        
+                        this.stopRepeatingKey();
+                        this.handleKeyRelease(key);
+                    });
+                    
+                    // 触摸移出也要释放按键
+                    key.addEventListener('touchcancel', (e) => {
+                        e.preventDefault();
+                        if (this.longPressTimer) {
+                            clearTimeout(this.longPressTimer);
+                            this.longPressTimer = null;
+                        }
+                        this.stopRepeatingKey();
                         this.handleKeyRelease(key);
                     });
 
-                    // 鼠标事件（用于桌面测试）
+                    // 桌面端鼠标事件保持不变
                     key.addEventListener('mousedown', (e) => {
                         e.preventDefault();
                         this.handleKeyPress(key);
@@ -461,11 +756,31 @@
                         this.handleKeyRelease(key);
                     });
                 });
-
-                // 阻止页面滚动
-                document.addEventListener('touchmove', (e) => {
-                    e.preventDefault();
-                }, { passive: false });
+            }
+            
+            startRepeatingKey(keyElement) {
+                if (!this.isLongPress) return;
+                
+                const keyCode = keyElement.dataset.key;
+                this.sendMessage({
+                    type: 'keydown',
+                    key: keyCode
+                });
+                
+                // 连续发送按键事件
+                this.repeatTimer = setTimeout(() => {
+                    if (this.isLongPress) {
+                        this.startRepeatingKey(keyElement);
+                    }
+                }, 50); // 每50ms重复一次
+            }
+            
+            stopRepeatingKey() {
+                this.isLongPress = false;
+                if (this.repeatTimer) {
+                    clearTimeout(this.repeatTimer);
+                    this.repeatTimer = null;
+                }
             }
 
             handleKeyPress(keyElement) {
@@ -480,9 +795,16 @@
                     key: keyCode
                 });
 
-                // 触觉反馈
-                if (navigator.vibrate) {
-                    navigator.vibrate(50);
+                // 增强的触觉反馈
+                if (navigator.vibrate && this.isMobile) {
+                    // 不同按键不同的震动模式
+                    if (keyCode === ' ') {
+                        navigator.vibrate(30); // 空格键轻震动
+                    } else if (keyCode === 'Enter' || keyCode === 'Backspace') {
+                        navigator.vibrate([40, 10, 40]); // 重要键双震动
+                    } else {
+                        navigator.vibrate(25); // 普通键短震动
+                    }
                 }
             }
 
@@ -504,79 +826,154 @@
                 const leftClick = document.getElementById('leftClick');
                 const rightClick = document.getElementById('rightClick');
                 const middleClick = document.getElementById('middleClick');
+                
+                let isDragging = false;
+                let touchCount = 0;
 
-                // 触摸板移动
+                // 改进的触摸板移动处理
                 trackpad.addEventListener('touchstart', (e) => {
                     e.preventDefault();
-                    const touch = e.touches[0];
-                    const rect = trackpad.getBoundingClientRect();
-                    this.lastX = touch.clientX;
-                    this.lastY = touch.clientY;
+                    touchCount = e.touches.length;
                     
-                    // 设置光点位置
-                    const x = ((touch.clientX - rect.left) / rect.width * 100);
-                    const y = ((touch.clientY - rect.top) / rect.height * 100);
-                    trackpad.style.setProperty('--x', x + '%');
-                    trackpad.style.setProperty('--y', y + '%');
-                    trackpad.classList.add('active');
+                    if (touchCount === 1) {
+                        const touch = e.touches[0];
+                        const rect = trackpad.getBoundingClientRect();
+                        this.lastX = touch.clientX;
+                        this.lastY = touch.clientY;
+                        isDragging = true;
+                        
+                        // 设置光点位置
+                        const x = ((touch.clientX - rect.left) / rect.width * 100);
+                        const y = ((touch.clientY - rect.top) / rect.height * 100);
+                        trackpad.style.setProperty('--x', x + '%');
+                        trackpad.style.setProperty('--y', y + '%');
+                        trackpad.classList.add('active');
+                    } else if (touchCount === 2) {
+                        // 双指手势 - 可以添加滚动功能
+                        isDragging = false;
+                    }
                 });
 
                 trackpad.addEventListener('touchmove', (e) => {
                     e.preventDefault();
-                    const touch = e.touches[0];
-                    const rect = trackpad.getBoundingClientRect();
                     
-                    if (this.lastX !== null && this.lastY !== null) {
-                        const dx = (touch.clientX - this.lastX) * 1.5; // 增加灵敏度
-                        const dy = (touch.clientY - this.lastY) * 1.5;
+                    if (touchCount === 1 && isDragging) {
+                        const touch = e.touches[0];
+                        const rect = trackpad.getBoundingClientRect();
                         
-                        this.sendMessage({
-                            type: 'move',
-                            dx: dx,
-                            dy: dy
-                        });
+                        if (this.lastX !== null && this.lastY !== null) {
+                            // 动态调整灵敏度
+                            let sensitivity = this.isMobile ? 2.0 : 1.5;
+                            
+                            // 根据屏幕尺寸调整灵敏度
+                            if (window.innerWidth <= 375) {
+                                sensitivity = 2.5; // 小屏幕提高灵敏度
+                            } else if (window.innerWidth <= 480) {
+                                sensitivity = 2.2;
+                            }
+                            
+                            const dx = (touch.clientX - this.lastX) * sensitivity;
+                            const dy = (touch.clientY - this.lastY) * sensitivity;
+                            
+                            this.sendMessage({
+                                type: 'move',
+                                dx: dx,
+                                dy: dy
+                            });
+                        }
+                        
+                        this.lastX = touch.clientX;
+                        this.lastY = touch.clientY;
+                        
+                        // 更新光点位置
+                        const x = ((touch.clientX - rect.left) / rect.width * 100);
+                        const y = ((touch.clientY - rect.top) / rect.height * 100);
+                        trackpad.style.setProperty('--x', x + '%');
+                        trackpad.style.setProperty('--y', y + '%');
+                    } else if (touchCount === 2) {
+                        // 双指滚动手势
+                        const touch1 = e.touches[0];
+                        const touch2 = e.touches[1];
+                        
+                        if (this.lastTouchDistance) {
+                            const currentDistance = Math.sqrt(
+                                Math.pow(touch2.clientX - touch1.clientX, 2) + 
+                                Math.pow(touch2.clientY - touch1.clientY, 2)
+                            );
+                            
+                            const deltaDistance = currentDistance - this.lastTouchDistance;
+                            
+                            // 发送滚动事件（这里需要后端支持滚动）
+                            if (Math.abs(deltaDistance) > 5) {
+                                // 可以在这里添加滚动逻辑
+                                this.lastTouchDistance = currentDistance;
+                            }
+                        } else {
+                            this.lastTouchDistance = Math.sqrt(
+                                Math.pow(touch2.clientX - touch1.clientX, 2) + 
+                                Math.pow(touch2.clientY - touch1.clientY, 2)
+                            );
+                        }
                     }
-                    
-                    this.lastX = touch.clientX;
-                    this.lastY = touch.clientY;
-                    
-                    // 更新光点位置
-                    const x = ((touch.clientX - rect.left) / rect.width * 100);
-                    const y = ((touch.clientY - rect.top) / rect.height * 100);
-                    trackpad.style.setProperty('--x', x + '%');
-                    trackpad.style.setProperty('--y', y + '%');
                 });
 
                 trackpad.addEventListener('touchend', (e) => {
                     e.preventDefault();
                     this.lastX = null;
                     this.lastY = null;
-                    trackpad.classList.remove('active');
+                    this.lastTouchDistance = null;
+                    isDragging = false;
+                    touchCount = e.touches.length;
+                    
+                    if (touchCount === 0) {
+                        trackpad.classList.remove('active');
+                    }
                 });
 
-                // 鼠标按键
+                // 改进的鼠标按键处理
                 [leftClick, rightClick, middleClick].forEach(button => {
                     const buttonType = button.dataset.button;
                     
+                    // 添加防重复点击
+                    let isPressed = false;
+                    
                     button.addEventListener('touchstart', (e) => {
                         e.preventDefault();
+                        if (isPressed) return;
+                        
+                        isPressed = true;
                         button.classList.add('pressed');
+                        
                         this.sendMessage({
                             type: 'click',
                             button: buttonType
                         });
                         
-                        if (navigator.vibrate) {
-                            navigator.vibrate(30);
+                        // 差异化震动反馈
+                        if (navigator.vibrate && this.isMobile) {
+                            if (buttonType === 'left') {
+                                navigator.vibrate(30);
+                            } else if (buttonType === 'right') {
+                                navigator.vibrate([25, 5, 25]);
+                            } else {
+                                navigator.vibrate(40);
+                            }
                         }
                     });
                     
                     button.addEventListener('touchend', (e) => {
                         e.preventDefault();
+                        isPressed = false;
+                        button.classList.remove('pressed');
+                    });
+                    
+                    button.addEventListener('touchcancel', (e) => {
+                        e.preventDefault();
+                        isPressed = false;
                         button.classList.remove('pressed');
                     });
 
-                    // 桌面测试
+                    // 桌面端事件保持不变
                     button.addEventListener('mousedown', (e) => {
                         e.preventDefault();
                         button.classList.add('pressed');
