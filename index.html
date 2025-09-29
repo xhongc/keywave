@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyWave - MacBook 风格远程控制</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .status {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status.connected {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .status.disconnected {
+            background: rgba(244, 67, 54, 0.3);
+        }
+
+        /* MacBook 样式键盘 */
+        .keyboard {
+            background: #2c2c2c;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 8px;
+            gap: 4px;
+        }
+
+        .key {
+            background: linear-gradient(145deg, #404040, #2a2a2a);
+            border: 1px solid #555;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 12px;
+            font-weight: 500;
+            min-width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s ease;
+            position: relative;
+            text-transform: uppercase;
+        }
+
+        .key:hover {
+            background: linear-gradient(145deg, #4a4a4a, #353535);
+            transform: translateY(-1px);
+        }
+
+        .key:active, .key.pressed {
+            background: linear-gradient(145deg, #1976d2, #1565c0);
+            color: white;
+            transform: translateY(1px);
+            box-shadow: 0 2px 8px rgba(25, 118, 210, 0.5);
+        }
+
+        /* 特殊按键样式 */
+        .key.space {
+            min-width: 200px;
+        }
+
+        .key.tab, .key.caps, .key.shift, .key.ctrl, .key.alt, .key.cmd {
+            min-width: 50px;
+            font-size: 10px;
+        }
+
+        .key.backspace, .key.enter {
+            min-width: 60px;
+        }
+
+        .key.shift-right {
+            min-width: 80px;
+        }
+
+        .key.fn, .key.ctrl-right, .key.alt-right {
+            min-width: 40px;
+        }
+
+        /* 功能键行 */
+        .function-row .key {
+            min-width: 40px;
+            height: 30px;
+            background: linear-gradient(145deg, #363636, #252525);
+            font-size: 10px;
+        }
+
+        /* 方向键 */
+        .arrow-keys {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-left: 10px;
+        }
+
+        .arrow-row {
+            display: flex;
+            gap: 2px;
+        }
+
+        .arrow-keys .key {
+            min-width: 30px;
+            height: 30px;
+            font-size: 14px;
+        }
+
+        /* 触摸板 */
+        .trackpad {
+            background: #2c2c2c;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .trackpad-area {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(145deg, #1a1a1a, #0f0f0f);
+            border: 2px solid #444;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #999;
+            touch-action: none;
+            user-select: none;
+            cursor: crosshair;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trackpad-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(25, 118, 210, 0.2) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .trackpad-area.active::before {
+            opacity: 1;
+        }
+
+        .trackpad-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .trackpad-button {
+            background: linear-gradient(145deg, #404040, #2a2a2a);
+            border: 1px solid #555;
+            border-radius: 8px;
+            color: #e0e0e0;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            font-size: 14px;
+        }
+
+        .trackpad-button:hover {
+            background: linear-gradient(145deg, #4a4a4a, #353535);
+        }
+
+        .trackpad-button:active, .trackpad-button.pressed {
+            background: linear-gradient(145deg, #1976d2, #1565c0);
+            color: white;
+            transform: translateY(1px);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .keyboard {
+                padding: 15px;
+            }
+            
+            .key {
+                min-width: 28px;
+                height: 28px;
+                font-size: 10px;
+            }
+            
+            .key.space {
+                min-width: 150px;
+            }
+            
+            .trackpad-area {
+                height: 150px;
+            }
+        }
+
+        /* 键盘背光效果 */
+        .keyboard.backlight .key {
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 300;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">KeyWave Remote Control</h1>
+        
+        <div id="status" class="status disconnected">
+            连接状态: 断开连接
+        </div>
+
+        <!-- MacBook 风格键盘 -->
+        <div class="keyboard" id="keyboard">
+            <!-- 功能键行 -->
+            <div class="keyboard-row function-row">
+                <div class="key" data-key="Escape">esc</div>
+                <div style="width: 20px;"></div>
+                <div class="key" data-key="F1">F1</div>
+                <div class="key" data-key="F2">F2</div>
+                <div class="key" data-key="F3">F3</div>
+                <div class="key" data-key="F4">F4</div>
+                <div style="width: 15px;"></div>
+                <div class="key" data-key="F5">F5</div>
+                <div class="key" data-key="F6">F6</div>
+                <div class="key" data-key="F7">F7</div>
+                <div class="key" data-key="F8">F8</div>
+                <div style="width: 15px;"></div>
+                <div class="key" data-key="F9">F9</div>
+                <div class="key" data-key="F10">F10</div>
+                <div class="key" data-key="F11">F11</div>
+                <div class="key" data-key="F12">F12</div>
+            </div>
+
+            <!-- 数字行 -->
+            <div class="keyboard-row">
+                <div class="key" data-key="`">~<br>`</div>
+                <div class="key" data-key="1">!<br>1</div>
+                <div class="key" data-key="2">@<br>2</div>
+                <div class="key" data-key="3">#<br>3</div>
+                <div class="key" data-key="4">$<br>4</div>
+                <div class="key" data-key="5">%<br>5</div>
+                <div class="key" data-key="6">^<br>6</div>
+                <div class="key" data-key="7">&<br>7</div>
+                <div class="key" data-key="8">*<br>8</div>
+                <div class="key" data-key="9">(<br>9</div>
+                <div class="key" data-key="0">)<br>0</div>
+                <div class="key" data-key="-">_<br>-</div>
+                <div class="key" data-key="=">+<br>=</div>
+                <div class="key backspace" data-key="Backspace">⌫</div>
+            </div>
+
+            <!-- QWERTY 行 -->
+            <div class="keyboard-row">
+                <div class="key tab" data-key="Tab">tab</div>
+                <div class="key" data-key="q">Q</div>
+                <div class="key" data-key="w">W</div>
+                <div class="key" data-key="e">E</div>
+                <div class="key" data-key="r">R</div>
+                <div class="key" data-key="t">T</div>
+                <div class="key" data-key="y">Y</div>
+                <div class="key" data-key="u">U</div>
+                <div class="key" data-key="i">I</div>
+                <div class="key" data-key="o">O</div>
+                <div class="key" data-key="p">P</div>
+                <div class="key" data-key="[">{<br>[</div>
+                <div class="key" data-key="]">}<br>]</div>
+                <div class="key" data-key="\">|<br>\</div>
+            </div>
+
+            <!-- ASDF 行 -->
+            <div class="keyboard-row">
+                <div class="key caps" data-key="CapsLock">caps</div>
+                <div class="key" data-key="a">A</div>
+                <div class="key" data-key="s">S</div>
+                <div class="key" data-key="d">D</div>
+                <div class="key" data-key="f">F</div>
+                <div class="key" data-key="g">G</div>
+                <div class="key" data-key="h">H</div>
+                <div class="key" data-key="j">J</div>
+                <div class="key" data-key="k">K</div>
+                <div class="key" data-key="l">L</div>
+                <div class="key" data-key=";">:<br>;</div>
+                <div class="key" data-key="'">"<br>'</div>
+                <div class="key enter" data-key="Enter">⏎</div>
+            </div>
+
+            <!-- ZXCV 行 -->
+            <div class="keyboard-row">
+                <div class="key shift" data-key="ShiftLeft">shift</div>
+                <div class="key" data-key="z">Z</div>
+                <div class="key" data-key="x">X</div>
+                <div class="key" data-key="c">C</div>
+                <div class="key" data-key="v">V</div>
+                <div class="key" data-key="b">B</div>
+                <div class="key" data-key="n">N</div>
+                <div class="key" data-key="m">M</div>
+                <div class="key" data-key=","><</div>
+                <div class="key" data-key=".">></div>
+                <div class="key" data-key="/">?<br>/</div>
+                <div class="key shift-right" data-key="ShiftRight">shift</div>
+                <div class="arrow-keys">
+                    <div class="arrow-row">
+                        <div class="key" data-key="ArrowUp">↑</div>
+                    </div>
+                    <div class="arrow-row">
+                        <div class="key" data-key="ArrowLeft">←</div>
+                        <div class="key" data-key="ArrowDown">↓</div>
+                        <div class="key" data-key="ArrowRight">→</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部控制行 -->
+            <div class="keyboard-row">
+                <div class="key fn" data-key="Fn">fn</div>
+                <div class="key ctrl" data-key="ControlLeft">ctrl</div>
+                <div class="key alt" data-key="AltLeft">alt</div>
+                <div class="key cmd" data-key="MetaLeft">⌘</div>
+                <div class="key space" data-key=" ">space</div>
+                <div class="key cmd" data-key="MetaRight">⌘</div>
+                <div class="key alt-right" data-key="AltRight">alt</div>
+                <div class="key ctrl-right" data-key="ControlRight">ctrl</div>
+            </div>
+        </div>
+
+        <!-- 触摸板 -->
+        <div class="trackpad">
+            <div class="trackpad-area" id="trackpad">
+                <span>触摸板区域</span>
+            </div>
+            <div class="trackpad-buttons">
+                <div class="trackpad-button" id="leftClick" data-button="left">左键</div>
+                <div class="trackpad-button" id="rightClick" data-button="right">右键</div>
+                <div class="trackpad-button" id="middleClick" data-button="middle">中键</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class KeyWaveController {
+            constructor() {
+                this.ws = null;
+                this.isConnected = false;
+                this.lastX = null;
+                this.lastY = null;
+                this.pressedKeys = new Set();
+                
+                this.init();
+            }
+
+            init() {
+                this.connectWebSocket();
+                this.setupKeyboard();
+                this.setupTrackpad();
+            }
+
+            connectWebSocket() {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                this.ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+                
+                this.ws.onopen = () => {
+                    this.isConnected = true;
+                    this.updateStatus('connected', '连接状态: 已连接');
+                };
+
+                this.ws.onclose = () => {
+                    this.isConnected = false;
+                    this.updateStatus('disconnected', '连接状态: 断开连接');
+                    // 5秒后重连
+                    setTimeout(() => this.connectWebSocket(), 5000);
+                };
+
+                this.ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                };
+            }
+
+            updateStatus(className, text) {
+                const status = document.getElementById('status');
+                status.className = `status ${className}`;
+                status.textContent = text;
+            }
+
+            sendMessage(message) {
+                if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                    this.ws.send(JSON.stringify(message));
+                }
+            }
+
+            setupKeyboard() {
+                const keys = document.querySelectorAll('.key');
+                
+                keys.forEach(key => {
+                    // 触摸事件
+                    key.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        this.handleKeyPress(key);
+                    });
+                    
+                    key.addEventListener('touchend', (e) => {
+                        e.preventDefault();
+                        this.handleKeyRelease(key);
+                    });
+
+                    // 鼠标事件（用于桌面测试）
+                    key.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        this.handleKeyPress(key);
+                    });
+                    
+                    key.addEventListener('mouseup', (e) => {
+                        e.preventDefault();
+                        this.handleKeyRelease(key);
+                    });
+
+                    key.addEventListener('mouseleave', (e) => {
+                        this.handleKeyRelease(key);
+                    });
+                });
+
+                // 阻止页面滚动
+                document.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                }, { passive: false });
+            }
+
+            handleKeyPress(keyElement) {
+                const keyCode = keyElement.dataset.key;
+                if (this.pressedKeys.has(keyCode)) return;
+                
+                this.pressedKeys.add(keyCode);
+                keyElement.classList.add('pressed');
+                
+                this.sendMessage({
+                    type: 'keydown',
+                    key: keyCode
+                });
+
+                // 触觉反馈
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+            }
+
+            handleKeyRelease(keyElement) {
+                const keyCode = keyElement.dataset.key;
+                if (!this.pressedKeys.has(keyCode)) return;
+                
+                this.pressedKeys.delete(keyCode);
+                keyElement.classList.remove('pressed');
+                
+                this.sendMessage({
+                    type: 'keyup',
+                    key: keyCode
+                });
+            }
+
+            setupTrackpad() {
+                const trackpad = document.getElementById('trackpad');
+                const leftClick = document.getElementById('leftClick');
+                const rightClick = document.getElementById('rightClick');
+                const middleClick = document.getElementById('middleClick');
+
+                // 触摸板移动
+                trackpad.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    const rect = trackpad.getBoundingClientRect();
+                    this.lastX = touch.clientX;
+                    this.lastY = touch.clientY;
+                    
+                    // 设置光点位置
+                    const x = ((touch.clientX - rect.left) / rect.width * 100);
+                    const y = ((touch.clientY - rect.top) / rect.height * 100);
+                    trackpad.style.setProperty('--x', x + '%');
+                    trackpad.style.setProperty('--y', y + '%');
+                    trackpad.classList.add('active');
+                });
+
+                trackpad.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    const rect = trackpad.getBoundingClientRect();
+                    
+                    if (this.lastX !== null && this.lastY !== null) {
+                        const dx = (touch.clientX - this.lastX) * 1.5; // 增加灵敏度
+                        const dy = (touch.clientY - this.lastY) * 1.5;
+                        
+                        this.sendMessage({
+                            type: 'move',
+                            dx: dx,
+                            dy: dy
+                        });
+                    }
+                    
+                    this.lastX = touch.clientX;
+                    this.lastY = touch.clientY;
+                    
+                    // 更新光点位置
+                    const x = ((touch.clientX - rect.left) / rect.width * 100);
+                    const y = ((touch.clientY - rect.top) / rect.height * 100);
+                    trackpad.style.setProperty('--x', x + '%');
+                    trackpad.style.setProperty('--y', y + '%');
+                });
+
+                trackpad.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    this.lastX = null;
+                    this.lastY = null;
+                    trackpad.classList.remove('active');
+                });
+
+                // 鼠标按键
+                [leftClick, rightClick, middleClick].forEach(button => {
+                    const buttonType = button.dataset.button;
+                    
+                    button.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        button.classList.add('pressed');
+                        this.sendMessage({
+                            type: 'click',
+                            button: buttonType
+                        });
+                        
+                        if (navigator.vibrate) {
+                            navigator.vibrate(30);
+                        }
+                    });
+                    
+                    button.addEventListener('touchend', (e) => {
+                        e.preventDefault();
+                        button.classList.remove('pressed');
+                    });
+
+                    // 桌面测试
+                    button.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        button.classList.add('pressed');
+                        this.sendMessage({
+                            type: 'click',
+                            button: buttonType
+                        });
+                    });
+                    
+                    button.addEventListener('mouseup', (e) => {
+                        e.preventDefault();
+                        button.classList.remove('pressed');
+                    });
+                });
+            }
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            new KeyWaveController();
+        });
+    </script>
+</body>
+</html>

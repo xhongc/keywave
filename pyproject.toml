@@ -1,0 +1,11 @@
+[project]
+name = "keywave"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.117.1",
+    "pynput>=1.8.1",
+    "uvicorn[standard]>=0.37.0",
+]
